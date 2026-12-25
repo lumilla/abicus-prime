@@ -41,6 +41,39 @@ run("Disregard trailing zeros", [
 	],
 ]);
 
+run("Grouped literals", [
+	["1 000", [litr(1000)]],
+	["1 000 000", [litr(1000000)]],
+	["1\u00A0000\u00A0000", [litr(1000000)]],
+	["1\u202F000\u202F000", [litr(1000000)]],
+	["1\u2009000\u2009000", [litr(1000000)]],
+	["12 345,67", [litr(12345.67)]],
+	["1 000,123 456", [litr(1000.123456)]],
+	["0,000 001", [litr(d("0.000001"))]],
+	["0,123 4", [litr(0.1234)]],
+	["1 000 + 2 000", [litr(1000), t.add, litr(2000)]],
+	["√(1 000 000)", [t.root, t.lbrk, litr(1000000), t.rbrk]],
+]);
+
+describe("Invalid digit groupings remain separate tokens", () => {
+	test.each([
+		["2 3", 2],
+		["12 34", 2],
+		["1 0000", 5],
+		["1000 000", 4],
+		["0 000", 4],
+		["0,1 2", 2],
+		["0,12 3", 2],
+		["0,123 4567", 2],
+	])('"%s" does not merge into a single literal', (input, expectedTokens) => {
+		const res = tokenise(input);
+		expect(res.isOk()).toBe(true);
+		if (res.isOk()) {
+			expect(res.value).toHaveLength(expectedTokens);
+		}
+	});
+});
+
 run("Operators", [["2+3", [litr(2), t.add, litr(3)]]]);
 run("Brackets", [["2+(3+4)", [litr(2), t.add, t.lbrk, litr(3), t.add, litr(4), t.rbrk]]]);
 run("Semicolons", [["(8;3;2;1)", [t.lbrk, litr(8), t.semi, litr(3), t.semi, litr(2), t.semi, litr(1), t.rbrk]]]);

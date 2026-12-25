@@ -1,3 +1,4 @@
+import { DIGIT_GROUP_SEPARATOR as S } from "./group-digits";
 import prettify from "./prettify-expression";
 
 // Note that the minus and times symbols are written as "-" and "*" here
@@ -19,6 +20,8 @@ run("Number literals", [
 	["1.00000", "1"],
 	["0,10000", "0,1"],
 	["123,456", "123,456"],
+	["1000000+2000", `1${S}000${S}000 + 2${S}000`],
+	["1 000 000 + 0,000 001", `1${S}000${S}000 + 0,000${S}001`],
 ]);
 
 run("Constants", [

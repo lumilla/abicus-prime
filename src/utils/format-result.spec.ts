@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { formatResult } from "./format-result";
+import { DIGIT_GROUP_SEPARATOR as S } from "./group-digits";
 import { calculate, AngleUnit } from "../calculator";
 
 const MAX_SIGNIFICANT_DIGITS = 21;
@@ -28,11 +29,14 @@ describe("formatResult", () => {
 	describe("Regular numbers", () => {
 		testResultFormat("formats positive decimal", "123.456", "123,456");
 		testResultFormat("formats decimal less than 1", "0.123", "0,123");
+		testResultFormat("groups integer digits in threes", "1000000", `1${S}000${S}000`);
+		testResultFormat("groups integer and fractional digits", "1234567.89012", `1${S}234${S}567,890${S}12`);
 	});
 
 	describe("Negative numbers", () => {
 		testResultFormat("formats negative decimal", "-123.456", "-123,456");
 		testResultFormat("formats negative decimal less than 1", "-0.123", "-0,123");
+		testResultFormat("groups negative large integer", "-1000000", `-1${S}000${S}000`);
 	});
 
 	describe("Special cases", () => {
@@ -41,19 +45,23 @@ describe("formatResult", () => {
 	});
 
 	describe("Significant digits", () => {
-		testResultFormat(`truncates to ${MAX_SIGNIFICANT_DIGITS}`, "1.234567890123456789012345", "1,23456789012345678901");
+		testResultFormat(
+			`truncates to ${MAX_SIGNIFICANT_DIGITS}`,
+			"1.234567890123456789012345",
+			`1,234${S}567${S}890${S}123${S}456${S}789${S}01`,
+		);
 	});
 
 	describe("Large numbers", () => {
 		testResultFormat(
 			"formats large number in exponential notation",
 			"1.23456789012345678901*10^25",
-			"1,23456789012345678901e+25",
+			`1,234${S}567${S}890${S}123${S}456${S}789${S}01e+25`,
 		);
 		testResultFormat(
 			"truncates to significant digits limit for large numbers",
 			"1.234567890123456789012345678901*10^25",
-			"1,23456789012345678901e+25",
+			`1,234${S}567${S}890${S}123${S}456${S}789${S}01e+25`,
 		);
 	});
 
@@ -61,12 +69,12 @@ describe("formatResult", () => {
 		testResultFormat(
 			"formats very small number in exponential notation",
 			"1.23456789012345678901*10^-25",
-			"1,23456789012345678901e-25",
+			`1,234${S}567${S}890${S}123${S}456${S}789${S}01e-25`,
 		);
 		testResultFormat(
 			"truncates to significant digits limit for small numbers",
 			"1.234567890123456789012345678901*10^-25",
-			"1,23456789012345678901e-25",
+			`1,234${S}567${S}890${S}123${S}456${S}789${S}01e-25`,
 		);
 	});
 
@@ -75,17 +83,17 @@ describe("formatResult", () => {
 		testResultFormat(
 			"rounds up with decimals",
 			`1.${"1".repeat(MAX_SIGNIFICANT_DIGITS - 1)}5`,
-			`1,${"1".repeat(MAX_SIGNIFICANT_DIGITS - 2)}2`,
+			`1,111${S}111${S}111${S}111${S}111${S}111${S}12`,
 		);
 		testResultFormat(
 			"rounds down with large integers",
 			`${"1".repeat(MAX_SIGNIFICANT_DIGITS)}1`,
-			`1,${"1".repeat(MAX_SIGNIFICANT_DIGITS - 1)}e+${MAX_SIGNIFICANT_DIGITS}`,
+			`1,111${S}111${S}111${S}111${S}111${S}111${S}11e+${MAX_SIGNIFICANT_DIGITS}`,
 		);
 		testResultFormat(
 			"rounds up large integers",
 			`${"1".repeat(MAX_SIGNIFICANT_DIGITS)}5`,
-			`1,${"1".repeat(MAX_SIGNIFICANT_DIGITS - 2)}2e+${MAX_SIGNIFICANT_DIGITS}`,
+			`1,111${S}111${S}111${S}111${S}111${S}111${S}12e+${MAX_SIGNIFICANT_DIGITS}`,
 		);
 	});
 
@@ -93,7 +101,7 @@ describe("formatResult", () => {
 		testResultFormat(
 			`below large threshold (${MAX_SIGNIFICANT_DIGITS}) - no exponentia`,
 			`1 * 10 ^ ${MAX_SIGNIFICANT_DIGITS - 1}`,
-			`1${"0".repeat(MAX_SIGNIFICANT_DIGITS - 1)}`,
+			`100${S}000${S}000${S}000${S}000${S}000${S}000`,
 		);
 		testResultFormat(
 			`at large threshold (${MAX_SIGNIFICANT_DIGITS}) - uses exponential`,
@@ -103,7 +111,7 @@ describe("formatResult", () => {
 		testResultFormat(
 			`above small threshold (-${NEGATIVE_EXPONENT_LIMIT}) - no exponential`,
 			`1 * 10 ^ -${NEGATIVE_EXPONENT_LIMIT - 1}`,
-			`0,${"0".repeat(NEGATIVE_EXPONENT_LIMIT - 2)}1`,
+			`0,000${S}001`,
 		);
 		testResultFormat(
 			`at small threshold (-${NEGATIVE_EXPONENT_LIMIT}) - uses exponential`,

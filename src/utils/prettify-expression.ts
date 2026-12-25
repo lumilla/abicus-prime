@@ -1,5 +1,6 @@
 import { match, P } from "ts-pattern";
 import { tokenise, Token } from "#/calculator";
+import { groupDigits } from "./group-digits";
 
 /**
  * Takes in an unformatted expression (e.g. `1+2*(cos(2)/sqrt(pi))`) and gives out a "prettified"
@@ -40,7 +41,7 @@ function* prettiedCharacters(tokens: Token[]) {
 		const rhs = tokens[i + 1] ?? null;
 
 		const formattedToken = match(cur)
-			.with({ type: "litr" }, token => token.value.toFixed().replace(".", ","))
+			.with({ type: "litr" }, token => groupDigits(token.value.toFixed().replace(".", ",")))
 			.with({ type: "lbrk" }, () => "(")
 			.with({ type: "rbrk" }, () => ")")
 			.with({ type: "semi" }, () => ";")

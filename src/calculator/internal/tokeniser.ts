@@ -38,6 +38,16 @@ export type TokenId = ReturnType<TokenMatcher[1]>["type"];
  */
 export type Token<T extends TokenId = TokenId> = Extract<TokenAny, { type: T }>;
 
+// Horizontal space characters accepted as digit-group separators in numeric input
+// (regular space, non-breaking space, narrow no-break space, thin space).
+const GROUP_SEP = "[ \\u00A0\\u202F\\u2009]";
+const GROUP_SEP_RE = /[ \u00A0\u202F\u2009]/g;
+const GROUPED_INT = `[1-9]\\d{0,2}(?:${GROUP_SEP}\\d{3})+(?!\\d)`;
+const GROUPED_FRAC = `\\d{3}(?:${GROUP_SEP}\\d{3})*(?:${GROUP_SEP}\\d{1,2})?(?!\\d)`;
+const NUMERIC_LITERAL_RE = new RegExp(
+	`^(?:(?:${GROUPED_INT}|\\d+)[,.](?:${GROUPED_FRAC}|\\d+)|${GROUPED_INT}|[1-9]\\d*|0)`,
+);
+
 /**
  * An array of regex & builder function tuples where
  * - The regex detects a token from the input
@@ -51,11 +61,11 @@ const tokenMatchers = [
 	// - When adding new types, remember to mark the `type` property `as const` for TypeScript.
 
 	[
-		// Unsigned numeric literal: "0", "123", "25.6", etc...
-		/^((\d+[,.]\d+)|([1-9]\d*)|0)/,
+		// Unsigned numeric literal: "0", "123", "25.6", "1 000 000", "0,000 001", etc...
+		NUMERIC_LITERAL_RE,
 		str => ({
 			type: "litr" as const,
-			value: new Decimal(str.replace(",", ".")),
+			value: new Decimal(str.replace(GROUP_SEP_RE, "").replace(",", ".")),
 		}),
 	],
 	[
