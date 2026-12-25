@@ -4,6 +4,33 @@ import { flushSync } from "react-dom";
 import { BUFFER_DEBUG, INPUT_DEBUG } from "#/error-boundary/constants";
 import prettify from "#/utils/prettify-expression";
 
+/**
+ * Returns `true` if `text` contains an unmatched closing parenthesis `)` at or after `cursorPos`
+ * that can pair with a newly inserted opening parenthesis `(` at `cursorPos`.
+ */
+export function hasUnmatchedClosingBracket(text: string, cursorPos: number): boolean {
+	let openDepth = 0;
+
+	for (let i = 0; i < cursorPos; i++) {
+		if (text[i] === "(") {
+			openDepth++;
+		} else if (text[i] === ")" && openDepth > 0) {
+			openDepth--;
+		}
+	}
+
+	for (let i = cursorPos; i < text.length; i++) {
+		if (text[i] === "(") {
+			openDepth++;
+		} else if (text[i] === ")") {
+			if (openDepth === 0) return true;
+			openDepth--;
+		}
+	}
+
+	return false;
+}
+
 export type BufferHandle = ReturnType<typeof useBuffer>;
 export default function useBuffer() {
 	const [buffer, setBuffer] = useState("");
@@ -130,9 +157,19 @@ export default function useBuffer() {
 				rawInput(`${name}(`, ")", "wrap", -1);
 			},
 
-			/** Insert a pair of brackets into the buffer, wrapping selected text */
+			/**
+			 * Insert a pair of brackets into the buffer, wrapping selected text.
+			 * When there is no selection and an unmatched `)` already exists after the cursor,
+			 * only `(` is inserted so the existing `)` serves as the closing bracket.
+			 */
 			openBrackets() {
-				rawInput("(", ")", "wrap", -1);
+				const [l, r] = getSelection();
+				const value = ref.current?.value ?? buffer;
+				if (l === r && hasUnmatchedClosingBracket(value, l)) {
+					rawInput("(", "", "replace", 0);
+				} else {
+					rawInput("(", ")", "wrap", -1);
+				}
 			},
 
 			/** Either insert a right-bracket or skip over one, depending if one already exists in the input */
