@@ -52,19 +52,17 @@ Pitkien ryhmittelemättömien lukujen (kuten `1000000000` tai `0,000001`) lukemi
 
 ## Vaikutus ominaisuuksiin
 
-- **Matemaattiset ominaisuudet:** Ei uusia eikä muutettuja ominaisuuksia. Uusia funktioita, vakioita, symbolisia toimintoja tai laskentasääntöjä ei lisätä, joten Abicus pysyy Ylioppilastutkintolautakunnan pelkistetyn laskimen määrittelyn mukaisena.
+- **Matemaattiset ominaisuudet:** Ei muutoksia.
 
 ## Vaikutus turvallisuuteen ja koeturvallisuuteen
 
-- **Tietoturvapinta:** Ei muutoksia. Kyseessä on pelkästään selaimessa tapahtuva merkkijonojen muotoilu ja jäsennys; riippuvuuksia, tallennusta, oikeuksia tai verkkoliikennettä ei muuteta.
-- **Näytöltä vilkuilu:** Paremmin luettavat luvut voivat teoriassa olla hieman helpommin luettavissa viereisen kokelaan näytöltä. Riski koskee kaikkia Abitti-ympäristön ohjelmistoja, ja sen vaikutus arvioidaan merkityksettömäksi.
+- **Tietoturvapinta:** Ei muutoksia.
+- **Näytöltä vilkuilu:** Parempi luettavuus viereiseltä näytöltä koskee kaikkia Abitin ohjelmistoja; vaikutus arvioidaan merkityksettömäksi.
 
 ## Testaus
 
-- **Olemassa olevat testit:** 172 yksikkötestiä ja 41 Playwright Chromium -testiä muuttamattomia ja läpäisevät.
-- **Muutetut testit:** 10 yksikkötestiä tiedostossa `src/utils/format-result.spec.ts` (päivitetty odotetut merkkijonot vähintään 4-numeroisille luvuille).
-- **Lisätyt testit:** 29 yksikkötestiä (5 tiedostossa `src/utils/group-digits.spec.ts`, 3 tiedostossa `src/utils/format-result.spec.ts`, 2 tiedostossa `src/utils/prettify-expression.spec.ts`, 19 tiedostossa `src/calculator/internal/tokeniser.spec.ts`) sekä 5 Playwright Chromium -testiä tiedostossa `playwright/digit-grouping.spec.ts`.
-- **Tarkistukset:** TypeScript (`tsc --noEmit`), ESLint, Prettier ja Vite-tuotantokäännös menevät läpi.
+- **Olemassa olevat testit:** Läpäisevät; 10 yksikkötestiä tiedostossa `src/utils/format-result.spec.ts` päivitetty ryhmitellylle tulosteelle.
+- **Lisätyt testit:** 29 yksikkötestiä (`group-digits.spec.ts`, `format-result.spec.ts`, `prettify-expression.spec.ts`, `tokeniser.spec.ts`), 5 Playwright-testiä (`playwright/digit-grouping.spec.ts`).
 
 ## Lähteet
 

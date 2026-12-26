@@ -59,19 +59,17 @@ Abicuksen `closeBrackets()`-toiminto huomioi jo kontekstin: kun `)` syötetään
 
 ## Vaikutus ominaisuuksiin
 
-- **Matemaattiset ominaisuudet:** Ei uusia eikä muutettuja ominaisuuksia. Laskentalogiikkaan ei kosketa; muutos koskee vain syötepuskurin lisäyskäyttäytymistä.
+- **Matemaattiset ominaisuudet:** Ei muutoksia.
 
 ## Vaikutus turvallisuuteen ja koeturvallisuuteen
 
-- **Tietoturvapinta:** Ei muutoksia. Ei uusia riippuvuuksia, tallennusta, oikeuksia tai ulkoisia yhteyksiä.
-- **Koeturvallisuus:** Ei vaikutusta koeturvallisuuteen tai tasapuolisuuteen.
+- **Tietoturvapinta:** Ei muutoksia.
+- **Koeturvallisuus:** Ei muutoksia.
 
 ## Testaus
 
-- **Olemassa olevat testit:** 182 yksikkötestiä ja 41 Playwright Chromium -testiä muuttamattomia ja läpäisevät.
-- **Muutetut testit:** Ei muutettuja testejä.
-- **Lisätyt testit:** 11 yksikkötestiä tiedostossa `src/state/internal-buffer.spec.ts` ja 5 Playwright Chromium -testiä tiedostossa `playwright/brackets.spec.ts`.
-- **Tarkistukset:** TypeScript (`tsc --noEmit`), ESLint, Prettier ja Vite-tuotantokäännös menevät läpi.
+- **Olemassa olevat testit:** Muuttamattomia, läpäisevät.
+- **Lisätyt testit:** 11 yksikkötestiä (`src/state/internal-buffer.spec.ts`), 5 Playwright-testiä (`playwright/brackets.spec.ts`).
 
 ## Lähteet
 

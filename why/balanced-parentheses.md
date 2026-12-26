@@ -59,19 +59,17 @@ In `digabi/abicus`, `closeBrackets()` is already context-aware: typing `)` immed
 
 ## Effects on Capabilities
 
-- **Mathematical capabilities:** None added or altered. Evaluation logic is untouched; only input-buffer insertion behavior changes.
+- **Mathematical capabilities:** None.
 
 ## Effects on Security and Exam Integrity
 
-- **Security surface:** Unchanged. No new dependencies, storage, permissions, or external interactions.
-- **Exam integrity:** No effect on exam security or fairness.
+- **Security surface:** Unchanged.
+- **Exam integrity:** Unchanged.
 
 ## Test Suite
 
-- **Existing tests:** 182 unit tests and 41 Playwright Chromium tests unaltered and passing.
-- **Tests modified:** None.
-- **Tests added:** 11 unit tests in `src/state/internal-buffer.spec.ts` and 5 Playwright Chromium tests in `playwright/brackets.spec.ts`.
-- **Checks:** TypeScript (`tsc --noEmit`), ESLint, Prettier, and Vite production build pass.
+- **Existing tests:** Unaltered, passing.
+- **Tests added:** 11 unit tests (`src/state/internal-buffer.spec.ts`), 5 Playwright tests (`playwright/brackets.spec.ts`).
 
 ## References
 

@@ -52,19 +52,17 @@ Reading and transcribing unformatted multi-digit numbers (such as `1000000000` o
 
 ## Effects on Capabilities
 
-- **Mathematical capabilities:** None added or altered. No new functions, constants, symbolic operations, or calculation rules are introduced, keeping Abicus conformant with the Matriculation Examination Board specification for a simple calculator.
+- **Mathematical capabilities:** None.
 
 ## Effects on Security and Exam Integrity
 
-- **Security surface:** Unchanged. Purely client-side string formatting and lexical matching; no dependencies, storage, permissions, or network behavior are modified.
-- **Adjacent-screen visibility:** More legible numbers could theoretically be slightly easier to read from a neighboring student's screen. This property applies to all readable software in Abitti and is assessed as negligible.
+- **Security surface:** Unchanged.
+- **Adjacent-screen visibility:** Slightly higher legibility from a neighboring screen is shared by all readable software in Abitti; assessed as negligible.
 
 ## Test Suite
 
-- **Existing tests:** 172 unit tests and 41 Playwright Chromium tests unaltered and passing.
-- **Tests modified:** 10 unit tests in `src/utils/format-result.spec.ts` (updated expected strings for numbers with 4 or more digits).
-- **Tests added:** 29 unit tests (5 in `src/utils/group-digits.spec.ts`, 3 in `src/utils/format-result.spec.ts`, 2 in `src/utils/prettify-expression.spec.ts`, 19 in `src/calculator/internal/tokeniser.spec.ts`) and 5 Playwright Chromium tests in `playwright/digit-grouping.spec.ts`.
-- **Checks:** TypeScript (`tsc --noEmit`), ESLint, Prettier, and Vite production build pass.
+- **Existing tests:** Passing; 10 unit tests in `src/utils/format-result.spec.ts` updated for grouped output.
+- **Tests added:** 29 unit tests (`group-digits.spec.ts`, `format-result.spec.ts`, `prettify-expression.spec.ts`, `tokeniser.spec.ts`), 5 Playwright tests (`playwright/digit-grouping.spec.ts`).
 
 ## References
 
