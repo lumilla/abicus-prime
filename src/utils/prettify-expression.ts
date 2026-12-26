@@ -76,8 +76,8 @@ function* prettiedCharacters(tokens: Token[]) {
 					[any, any, { type: "rbrk" }],
 					// No space between function name and opening brakcet: "sin(…"
 					[any, { type: "func" }, { type: "lbrk" }],
-					// Negative numbers: e.g. "-5" and "-5 + 5" instead of "- 5" and "- 5 + 5"
-					[not({ type: union("litr", "cons", "memo", "rbrk") }), { type: "oper", name: "-" }, any],
+					// Unary signs: e.g. "-5", "+5", "(-5)", "(+5)" instead of "- 5", "+ 5"
+					[not({ type: union("litr", "cons", "memo", "rbrk") }), { type: "oper", name: union("-", "+") }, any],
 					// No space at the end
 					[any, any, null],
 					() => false,

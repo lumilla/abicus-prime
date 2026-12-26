@@ -293,6 +293,12 @@ describe("Using degrees in arcus functions", () => {
 	});
 });
 
+run("Unary plus", [
+	[[t.add, litr(10)], d(10)],
+	[[t.lbrk, t.add, litr(5), t.rbrk, t.add, litr(3)], d(8)],
+	[[litr(2), t.pow, t.add, litr(3)], d(8)],
+]);
+
 describe("Syntax Errors", () => {
 	fail("Arithmetic", [
 		[litr(10), t.add, t.add, litr(10)],
@@ -300,7 +306,6 @@ describe("Syntax Errors", () => {
 		[litr(10), t.div, t.div, litr(10)],
 		[litr(10), t.pow, t.pow, litr(10)],
 
-		[t.add, litr(10)],
 		[t.mul, litr(10)],
 		[t.div, litr(10)],
 		[t.pow, litr(10)],

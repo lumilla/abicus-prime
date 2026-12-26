@@ -60,13 +60,13 @@ const tokenMatchers = [
 	],
 	[
 		// Operators: "-", "+", "÷", "*", "^"
-		// The multiplication, minus and division signs have unicode variants that also need to be handled
-		/^[-+/*^−×÷]/,
+		// The multiplication, minus (including en-dash) and division signs have unicode variants that also need to be handled
+		/^[-+/*^−–×÷]/,
 		str => ({
 			type: "oper" as const,
 			name: match(str)
 				.with("-", "+", "*", "^", op => op)
-				.with("−", () => "-" as const)
+				.with("−", "–", () => "-" as const)
 				.with("×", () => "*" as const)
 				.with("÷", "/", () => "/" as const)
 				.otherwise(op => {

@@ -40,6 +40,12 @@ run("Negative numbers", [
 	["-(5+5)", "-(5 + 5)"],
 ]);
 
+run("Unary plus and en-dash", [
+	["+5", "+5"],
+	["5+(+5)", "5 + (+5)"],
+	["10–3", "10 - 3"],
+]);
+
 describe("Arithmetic character rewrites", () => {
 	// Running these in their own block so the names are more descriptive than "5 - 5 => 5 − 5"
 	test("Minus", () => expect(prettify("5-5")).toBe("5 − 5"));

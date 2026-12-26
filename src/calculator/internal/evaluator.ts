@@ -89,6 +89,11 @@ export default function evaluate(tokens: Token[], ans: Decimal, ind: Decimal, an
 			.with({ type: "memo", name: "ans" }, () => ok(ans))
 			.with({ type: "memo", name: "ind" }, () => ok(ind))
 			.with({ type: "oper", name: "-" }, () => evalExpr(3).map(right => right.neg()))
+			.with({ type: "oper", name: "+" }, () => {
+				const prev = tokens[idx - 1];
+				if (prev?.type === "oper" && prev.name === "+") return err("UNEXPECTED_TOKEN" as const);
+				return evalExpr(3);
+			})
 			.with({ type: "lbrk" }, () =>
 				evalExpr(0).andThen(value =>
 					expect({ type: "rbrk" })
