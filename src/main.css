@@ -45,7 +45,7 @@ html {
 
 @font-face {
 	font-family: "IBMPlexSansCondensed";
-	src: url("/src/assets/fonts/IBMPlexSansCondensed-Medium.ttf") format("truetype");
+	src: url("/src/assets/fonts/IBMPlexSansCondensed-Medium.woff2") format("woff2");
 }
 
 .key {
