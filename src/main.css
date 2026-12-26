@@ -53,7 +53,8 @@ html {
 		background-color: hsl(from var(--bg) h calc(s - 10) calc(1.1 * l - 15));
 	}
 
-	&:active {
+	&:active,
+	&[data-pressed="true"] {
 		background-color: hsl(from var(--bg) h calc(s + 50) calc(1.1 * l - 15));
 	}
 }
@@ -73,7 +74,8 @@ html {
 .bg-white {
 	--bg: white;
 
-	&.key:active {
+	&.key:active,
+	&.key[data-pressed="true"] {
 		background-color: hsl(0 0 92);
 	}
 }

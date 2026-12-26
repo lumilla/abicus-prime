@@ -12,11 +12,12 @@ export type RawKeyProps<O extends string = never> = Omit<
 		onClick: () => void;
 		tint?: "none" | "red" | "blue-light" | "blue-mid" | "blue-dark";
 		className?: any;
+		pressed?: boolean;
 	},
 	O
 >;
 
-export function RawKey({ onClick: propsOnClick, tint = "none", label, className }: RawKeyProps) {
+export function RawKey({ onClick: propsOnClick, tint = "none", label, className, pressed = false }: RawKeyProps) {
 	const { buffer } = useCalculator();
 
 	function onMouseDown(e: MouseEvent<HTMLButtonElement>) {
@@ -30,13 +31,14 @@ export function RawKey({ onClick: propsOnClick, tint = "none", label, className 
 
 	return (
 		<button
+			data-pressed={pressed || undefined}
 			className={clsx(
 				"h-12 key",
 				"rounded-sm border border-blue text-2xl",
 				[
 					"transition-all duration-75",
 					"scale-100",
-					"active:scale-97",
+					"active:scale-97 data-[pressed=true]:scale-97",
 					match(tint)
 						.with("none", () => "bg-white border-blue-border")
 						.with("blue-dark", () => "bg-blue-dark text-white border-none")
