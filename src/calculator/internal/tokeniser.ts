@@ -38,6 +38,38 @@ export type TokenId = ReturnType<TokenMatcher[1]>["type"];
  */
 export type Token<T extends TokenId = TokenId> = Extract<TokenAny, { type: T }>;
 
+const SUPERSCRIPT_MAP: Record<string, string> = {
+	"⁰": "0",
+	"¹": "1",
+	"²": "2",
+	"³": "3",
+	"⁴": "4",
+	"⁵": "5",
+	"⁶": "6",
+	"⁷": "7",
+	"⁸": "8",
+	"⁹": "9",
+	"⁺": "+",
+	"⁻": "-",
+	"⁽": "(",
+	"⁾": ")",
+};
+
+const SUPERSCRIPT_RE = /^[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾]+/;
+
+function isSingleParenthesisedGroup(tokens: Token[]): boolean {
+	if (tokens.length < 2 || tokens[0]?.type !== "lbrk" || tokens[tokens.length - 1]?.type !== "rbrk") {
+		return false;
+	}
+	let depth = 0;
+	for (let i = 0; i < tokens.length; i++) {
+		if (tokens[i]?.type === "lbrk") depth++;
+		else if (tokens[i]?.type === "rbrk") depth--;
+		if (depth === 0 && i < tokens.length - 1) return false;
+	}
+	return depth === 0;
+}
+
 /**
  * An array of regex & builder function tuples where
  * - The regex detects a token from the input
@@ -60,12 +92,13 @@ const tokenMatchers = [
 	],
 	[
 		// Operators: "-", "+", "÷", "*", "^"
-		// The multiplication, minus and division signs have unicode variants that also need to be handled
-		/^[-+/*^−×÷]/,
+		// The multiplication, minus, division, and circumflex signs have unicode variants that also need to be handled
+		/^[-+/*^ˆ−×÷]/,
 		str => ({
 			type: "oper" as const,
 			name: match(str)
 				.with("-", "+", "*", "^", op => op)
+				.with("ˆ", () => "^" as const)
 				.with("−", () => "-" as const)
 				.with("×", () => "*" as const)
 				.with("÷", "/", () => "/" as const)
@@ -190,6 +223,26 @@ function* tokens(expression: string): Generator<Result<Token, LexicalError>, voi
 		if (import.meta.env.DEV && slice.startsWith("improbatur")) {
 			(window as any)[INPUT_DEBUG] = "tan5sin/ANSsin/tan5sin+(🕺🏼🕺🏼)";
 			throw Error("Simulated Error: This is a simulated error for testing purposes.");
+		}
+
+		const superscript = SUPERSCRIPT_RE.exec(slice)?.[0];
+		if (superscript) {
+			const ascii = [...superscript].map(ch => SUPERSCRIPT_MAP[ch]!).join("");
+			const normalized = ascii.replace(/(^|\()\+(?=\d|\()/g, "$1");
+			const inner = tokenise(normalized);
+			if (inner.isErr()) {
+				yield err({ type: "UNKNOWN_TOKEN", idx });
+				return;
+			}
+
+			idx += superscript.length;
+			yield ok({ type: "oper" as const, name: "^" as const });
+
+			const needsParens = !/^-?\d+$/.test(normalized) && !isSingleParenthesisedGroup(inner.value);
+			if (needsParens) yield ok({ type: "lbrk" as const });
+			for (const token of inner.value) yield ok(token);
+			if (needsParens) yield ok({ type: "rbrk" as const });
+			continue eating;
 		}
 
 		matching: for (const [regex, build] of tokenMatchers) {

@@ -41,6 +41,21 @@ run("Disregard trailing zeros", [
 	],
 ]);
 
+run("Superscript exponents", [
+	["2²", [litr(2), t.pow, litr(2)]],
+	["2¹⁰", [litr(2), t.pow, litr(10)]],
+	["10⁻⁶", [litr(10), t.pow, t.sub, litr(6)]],
+	["10⁺⁶", [litr(10), t.pow, litr(6)]],
+	["(1+2)²", [t.lbrk, litr(1), t.add, litr(2), t.rbrk, t.pow, litr(2)]],
+	["2²⁺³", [litr(2), t.pow, t.lbrk, litr(2), t.add, litr(3), t.rbrk]],
+	["2⁽¹⁺²⁾", [litr(2), t.pow, t.lbrk, litr(1), t.add, litr(2), t.rbrk]],
+	[
+		"2⁽¹⁺²⁾⁺⁽³⁾",
+		[litr(2), t.pow, t.lbrk, t.lbrk, litr(1), t.add, litr(2), t.rbrk, t.add, t.lbrk, litr(3), t.rbrk, t.rbrk],
+	],
+	["2ˆ3", [litr(2), t.pow, litr(3)]],
+]);
+
 run("Operators", [["2+3", [litr(2), t.add, litr(3)]]]);
 run("Brackets", [["2+(3+4)", [litr(2), t.add, t.lbrk, litr(3), t.add, litr(4), t.rbrk]]]);
 run("Semicolons", [["(8;3;2;1)", [t.lbrk, litr(8), t.semi, litr(3), t.semi, litr(2), t.semi, litr(1), t.rbrk]]]);
