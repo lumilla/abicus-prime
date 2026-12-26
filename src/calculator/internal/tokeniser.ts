@@ -51,11 +51,12 @@ const tokenMatchers = [
 	// - When adding new types, remember to mark the `type` property `as const` for TypeScript.
 
 	[
-		// Unsigned numeric literal: "0", "123", "25.6", etc...
-		/^((\d+[,.]\d+)|([1-9]\d*)|0)/,
+		// Unsigned numeric literal, with optional scientific notation: "0", "123", "25.6", "1e-7", "1,5e+25"
+		// Requiring at least one digit after the optional sign keeps bare "e" (Euler's constant) distinct.
+		/^(((\d+[,.]\d+)|([1-9]\d*)|0)([eE][+-−]?\d+)?)/,
 		str => ({
 			type: "litr" as const,
-			value: new Decimal(str.replace(",", ".")),
+			value: new Decimal(str.replace(",", ".").replace("−", "-")),
 		}),
 	],
 	[
