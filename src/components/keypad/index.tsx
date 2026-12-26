@@ -67,8 +67,8 @@ export default function Keypad() {
 					<BasicKey input="7" />
 					<BasicKey input="8" />
 					<BasicKey input="9" />
-					<OperatorKey tint="blue-light" symbol="×" />
-					<OperatorKey tint="blue-light" symbol="÷" />
+					<OperatorKey tint="blue-light" symbol="·" />
+					<OperatorKey tint="blue-light" symbol="/" />
 
 					{/* Row #7 */}
 					<BasicKey input="0" className="col-span-2" />

@@ -26,17 +26,14 @@ export default function Input() {
 			.with(")", () => {
 				buffer.input.closeBrackets();
 			})
-			.with("^", "+", symbol => {
+			.with("^", "+", "/", symbol => {
 				buffer.input.oper(symbol);
-			})
-			.with("/", () => {
-				buffer.input.oper("÷");
 			})
 			.with("-", () => {
 				buffer.input.oper("−");
 			})
 			.with("*", () => {
-				buffer.input.oper("×");
+				buffer.input.oper("·");
 			})
 			.with("Escape", () => {
 				buffer.empty();

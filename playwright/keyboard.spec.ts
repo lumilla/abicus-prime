@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test("Crunch by pressing Enter on keyboard", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5");
 	await page.keyboard.press("Enter");
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5");
 	expect(page.getByRole("status")).toHaveText("25");
 });
 

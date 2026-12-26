@@ -3,7 +3,7 @@ import { tokenise, Token } from "#/calculator";
 
 /**
  * Takes in an unformatted expression (e.g. `1+2*(cos(2)/sqrt(pi))`) and gives out a "prettified"
- * but equivalent expression (`1 + 2 × (cos(2) / √(π))`).
+ * but equivalent expression (`1 + 2 · (cos(2) / √(π))`).
  *
  * Returns `undefined` if the input expression cannot be tokenised.
  */
@@ -48,8 +48,7 @@ function* prettiedCharacters(tokens: Token[]) {
 			.with({ type: "memo", name: "ind" }, () => "M")
 			.with({ type: "cons", name: "pi" }, () => "π")
 			.with({ type: "cons", name: "e" }, () => "e")
-			.with({ type: "oper", name: "*" }, () => "×")
-			.with({ type: "oper", name: "/" }, () => "÷")
+			.with({ type: "oper", name: "*" }, () => "·")
 			.with({ type: "oper", name: "-" }, () => "−")
 			.with({ type: "oper", name: any }, token => token.name)
 			.with({ type: "func", name: any }, token =>

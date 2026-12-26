@@ -7,14 +7,14 @@ test.beforeEach(async ({ page }) => {
 test("Memory-in button forces calculation", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5");
 	await page.getByRole("button", { name: "Min" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5");
 	expect(page.getByRole("status")).toHaveText("25");
 });
 
 test("Memory-in button sets memory", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5");
 	await page.getByRole("button", { name: "Min" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5");
 	expect(page.getByRole("status")).toHaveText("25");
 
 	await page.getByRole("button", { name: "C", exact: true }).click();
@@ -29,7 +29,7 @@ test("Memory-in button sets memory", async ({ page }) => {
 test("Memory-in button does not re-calculate", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5");
 	await page.getByRole("button", { name: "Min" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5");
 	expect(page.getByRole("status")).toHaveText("25");
 
 	await page.getByRole("button", { name: "C", exact: true }).click();
@@ -37,7 +37,7 @@ test("Memory-in button does not re-calculate", async ({ page }) => {
 
 	await page.getByRole("textbox").fill("5*5+M");
 	await page.getByRole("button", { name: "=" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5 + M");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5 + M");
 	expect(page.getByRole("status")).toHaveText("50");
 
 	await page.getByRole("button", { name: "Min" }).click();
@@ -58,7 +58,7 @@ test("Memory-in button does not re-calculate", async ({ page }) => {
 test("Answer-memory works", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5");
 	await page.getByRole("button", { name: "=" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5");
 	expect(page.getByRole("status")).toHaveText("25");
 
 	await page.getByRole("button", { name: "C", exact: true }).click();
@@ -67,22 +67,22 @@ test("Answer-memory works", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5+");
 	await page.getByRole("button", { name: "ANS" }).click();
 	await page.getByRole("button", { name: "=" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5 + ANS");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5 + ANS");
 	expect(page.getByRole("status")).toHaveText("50");
 
 	await page.getByRole("button", { name: "=" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5 + ANS");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5 + ANS");
 	expect(page.getByRole("status")).toHaveText("75");
 
 	await page.getByRole("button", { name: "=" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5 + ANS");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5 + ANS");
 	expect(page.getByRole("status")).toHaveText("100");
 });
 
 test("Memory is cleared from AC", async ({ page }) => {
 	await page.getByRole("textbox").fill("5*5");
 	await page.getByRole("button", { name: "Min" }).click();
-	expect(await page.getByRole("textbox").inputValue()).toBe("5 × 5");
+	expect(await page.getByRole("textbox").inputValue()).toBe("5 · 5");
 	expect(page.getByRole("status")).toHaveText("25");
 
 	await page.getByRole("button", { name: "C", exact: true }).click();
