@@ -4,6 +4,18 @@ import { flushSync } from "react-dom";
 import { BUFFER_DEBUG, INPUT_DEBUG } from "#/error-boundary/constants";
 import prettify from "#/utils/prettify-expression";
 
+/**
+ * Returns `true` when the cursor is collapsed directly between an empty `()` pair.
+ */
+export function isEmptyBracketPairAtCursor(text: string, selectionStart: number, selectionEnd: number): boolean {
+	return (
+		selectionStart === selectionEnd &&
+		selectionStart > 0 &&
+		text[selectionStart - 1] === "(" &&
+		text[selectionEnd] === ")"
+	);
+}
+
 export type BufferHandle = ReturnType<typeof useBuffer>;
 export default function useBuffer() {
 	const [buffer, setBuffer] = useState("");
@@ -43,6 +55,18 @@ export default function useBuffer() {
 		flushSync(() => {
 			set(v => {
 				const [l, r] = getSelection();
+
+				if (isEmptyBracketPairAtCursor(v, l, r)) {
+					const lhs = v.slice(0, l - 1);
+					const rhs = v.slice(r + 1);
+
+					setTimeout(() => {
+						if (!ref.current) return;
+						ref.current.selectionStart = ref.current.selectionEnd = lhs.length;
+					});
+
+					return `${lhs}${rhs}`;
+				}
 
 				const lhs = l !== r ? v.slice(0, l) : v.slice(0, l).replace(/\s*([a-z]+|.)$/i, "");
 				const rhs = v.slice(r);

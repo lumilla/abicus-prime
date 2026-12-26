@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { KeyboardEvent, FocusEvent, useEffect, ChangeEvent } from "react";
 
 import { useCalculator } from "#/state";
+import { isEmptyBracketPairAtCursor } from "#/state/internal-buffer";
 import { match } from "ts-pattern";
 import { EXPR_DEBUG } from "#/error-boundary/constants";
 
@@ -25,6 +26,14 @@ export default function Input() {
 			})
 			.with(")", () => {
 				buffer.input.closeBrackets();
+			})
+			.with("Backspace", () => {
+				if (e.ctrlKey || e.metaKey || e.altKey) return true;
+				const el = e.currentTarget;
+				const l = el.selectionStart ?? 0;
+				const r = el.selectionEnd ?? 0;
+				if (!isEmptyBracketPairAtCursor(el.value, l, r)) return true;
+				buffer.del();
 			})
 			.with("^", "+", symbol => {
 				buffer.input.oper(symbol);
