@@ -1,6 +1,7 @@
 import { SetStateAction, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
+import { CalculationError } from "#/calculator";
 import { BUFFER_DEBUG, INPUT_DEBUG } from "#/error-boundary/constants";
 import prettify from "#/utils/prettify-expression";
 
@@ -8,7 +9,7 @@ export type BufferHandle = ReturnType<typeof useBuffer>;
 export default function useBuffer() {
 	const [buffer, setBuffer] = useState("");
 	const [isDirty, setDirty] = useState(true);
-	const [isErr, setErr] = useState(false);
+	const [error, setError] = useState<CalculationError | null>(null);
 
 	const ref = useRef<HTMLInputElement>(null);
 
@@ -30,13 +31,21 @@ export default function useBuffer() {
 	function clean() {
 		setBuffer(prettify);
 		setDirty(false);
-		setErr(false);
+		setError(null);
 	}
 
 	function set(value: SetStateAction<string>) {
 		setBuffer(value);
 		setDirty(true);
-		setErr(false);
+		setError(null);
+	}
+
+	function selectChar(idx: number) {
+		setTimeout(() => {
+			if (!ref.current) return;
+			ref.current.focus();
+			ref.current.setSelectionRange(idx, Math.min(idx + 1, ref.current.value.length));
+		});
 	}
 
 	function del() {
@@ -110,9 +119,13 @@ export default function useBuffer() {
 		makeDirty: () => setDirty(true),
 
 		/** Has the buffer been marked as having a syntax error */
-		isErr,
-		/** Mark the buffer as having a syntax error */
-		setErr,
+		isErr: error !== null,
+		/** Typed calculation error when `isErr` is true */
+		error,
+		/** Mark the buffer as having a calculation error */
+		setErr: setError,
+		/** Highlight a specific character index (e.g. an unrecognised token) in the input */
+		selectChar,
 
 		/** Ref object to attach to the `input` element tied to this buffer */
 		ref,

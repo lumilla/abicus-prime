@@ -61,7 +61,10 @@ export default function CalculatorProvider({ children }: PropsWithChildren) {
 
 		const result = calculate(buffer.value, memory.ans, memory.ind, angleUnit);
 		if (result.isErr()) {
-			buffer.setErr(true);
+			buffer.setErr(result.error);
+			if (result.error.type === "UNKNOWN_TOKEN") {
+				buffer.selectChar(result.error.idx);
+			}
 			return;
 		}
 
