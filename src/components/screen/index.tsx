@@ -2,6 +2,7 @@ import clsx from "clsx";
 import Input from "./input";
 
 import RadDegToggle from "./rad-deg-toggle";
+import MemoryIndicator from "./memory-indicator";
 import Result from "./result";
 import ErrorIcon from "./error-icon";
 
@@ -24,6 +25,7 @@ export default function Screen() {
 				<Input />
 				<ErrorIcon />
 				<RadDegToggle />
+				<MemoryIndicator />
 			</div>
 		</>
 	);
