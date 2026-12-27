@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 
 import { BUFFER_DEBUG, INPUT_DEBUG } from "#/error-boundary/constants";
 import prettify from "#/utils/prettify-expression";
+import { createHistory, recordHistory, stepRedo, stepUndo, UndoHistory } from "./undo-history";
 
 export type BufferHandle = ReturnType<typeof useBuffer>;
 export default function useBuffer() {
@@ -11,6 +12,7 @@ export default function useBuffer() {
 	const [isErr, setErr] = useState(false);
 
 	const ref = useRef<HTMLInputElement>(null);
+	const historyRef = useRef<UndoHistory>(createHistory());
 
 	(window as any)[BUFFER_DEBUG] = buffer;
 
@@ -34,9 +36,38 @@ export default function useBuffer() {
 	}
 
 	function set(value: SetStateAction<string>) {
-		setBuffer(value);
+		setBuffer(prev => {
+			const next = typeof value === "function" ? value(prev) : value;
+			historyRef.current = recordHistory(historyRef.current, prev, next);
+			return next;
+		});
 		setDirty(true);
 		setErr(false);
+	}
+
+	function restoreHistory(step: typeof stepUndo) {
+		flushSync(() => {
+			setBuffer(prev => {
+				const res = step(historyRef.current, prev);
+				if (!res) return prev;
+				historyRef.current = res.history;
+				setTimeout(() => {
+					if (!ref.current) return;
+					ref.current.selectionStart = ref.current.selectionEnd = res.value.length;
+				});
+				return res.value;
+			});
+			setDirty(true);
+			setErr(false);
+		});
+	}
+
+	function undo() {
+		restoreHistory(stepUndo);
+	}
+
+	function redo() {
+		restoreHistory(stepRedo);
 	}
 
 	function del() {
@@ -98,6 +129,10 @@ export default function useBuffer() {
 		set,
 		/** *Delete* the last character or a full token if applicable */
 		del,
+		/** Undo the previous buffer edit */
+		undo,
+		/** Redo a previously undone buffer edit */
+		redo,
 
 		/** Manually sets the status to "not dirty" (namely used when the buffer is evaluated) */
 		clean,

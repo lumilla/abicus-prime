@@ -16,6 +16,20 @@ export default function Input() {
 	}
 
 	function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+		if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+			const lower = e.key.toLowerCase();
+			if (lower === "z" && !e.shiftKey) {
+				e.preventDefault();
+				buffer.undo();
+				return;
+			}
+			if ((lower === "z" && e.shiftKey) || lower === "y") {
+				e.preventDefault();
+				buffer.redo();
+				return;
+			}
+		}
+
 		match(e.key)
 			.with("Enter", "=", "ArrowDown", () => {
 				crunch();
