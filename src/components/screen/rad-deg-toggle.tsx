@@ -1,8 +1,24 @@
 import clsx from "clsx";
+import { MouseEvent } from "react";
 import { useCalculator } from "#/state";
 
 export default function RadDegToggle() {
-	const { angleUnit, degsOn, radsOn } = useCalculator();
+	const { buffer, angleUnit, degsOn, radsOn } = useCalculator();
+
+	function keepFocus(e: MouseEvent<HTMLButtonElement>) {
+		e.preventDefault();
+		buffer.ref.current?.focus();
+	}
+
+	function selectRad() {
+		radsOn();
+		buffer.ref.current?.focus();
+	}
+
+	function selectDeg() {
+		degsOn();
+		buffer.ref.current?.focus();
+	}
 
 	return (
 		<div
@@ -16,7 +32,8 @@ export default function RadDegToggle() {
 			)}
 		>
 			<button
-				onClick={radsOn}
+				onMouseDown={keepFocus}
+				onClick={selectRad}
 				disabled={angleUnit === "rad"}
 				className={clsx(
 					"text-[16px] key",
@@ -28,7 +45,8 @@ export default function RadDegToggle() {
 				Rad
 			</button>
 			<button
-				onClick={degsOn}
+				onMouseDown={keepFocus}
+				onClick={selectDeg}
 				disabled={angleUnit === "deg"}
 				className={clsx(
 					"text-[16px] key",
