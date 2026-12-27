@@ -8,19 +8,19 @@
 
 ## Summary
 
-Fixes `calculate()` in `src/calculator/index.ts` (which currently discards the evaluation error by returning `err(tokens)` instead of the typed error), highlights the exact offending character in `<input>` on `UNKNOWN_TOKEN`, displays a compact language-neutral symbolic hint beside the error icon (`?`, `)?`, `(?`, `∞`, `NaN`, `(…)`), and exposes bilingual Finnish/Swedish accessible error descriptions via `role="alert"` and `aria-label`/`title`.
+Fixes `calculate()` in `src/calculator/index.ts` (which currently discards the evaluation error by returning `err(tokens)` instead of the typed error), highlights the exact offending character in `<input>` on `UNKNOWN_TOKEN`, shifts `<input>` up symmetrically with `<Result />` on errors, and renders a full-width `role="alert"` bottom bar showing the error icon alongside a concise bilingual Finnish/Swedish error message (matching `ErrorBoundary`).
 
 | Before (`digabi/abicus` `master`) | After (`ref/error-feedback`) |
 | :---: | :---: |
-| ![Input 1 + 2ö3 shows only generic ! icon with no character highlighted](assets/error-feedback-before.png) | ![Input 1 + 2ö3 highlights ö and shows ! ? alert badge](assets/error-feedback-after.png) |
+| ![Input 1 + 2ö3 shows only generic ! icon with no character highlighted](assets/error-feedback-before.png) | ![Input 1 + 2ö3 highlights ö and shows Tuntematon merkki / Okänt tecken in bottom bar](assets/error-feedback-after.png) |
 
 ## Justification
 
 Upstream `tokeniser.ts` already computes the exact index `idx` of unrecognised characters (`LexicalError`), and `evaluator.ts` already returns nine distinct `EvalErrorId` error types (`NO_RHS_BRACKET`, `INFINITY`, `NOT_A_NUMBER`, etc.). However, `calculate()` in `src/calculator/index.ts` currently returns `err(tokens)` for both lexical and evaluation failures, throwing away all error detail and leaving the UI with only a silent generic `!` image (with no `role="alert"` or `alt` text).
 
-- **Error diagnosis and recovery:** Nielsen's Usability Heuristic #9 (Help Users Recognize, Diagnose, and Recover from Errors) and ISO 9241-110:2020 (Self-descriptiveness, Use error robustness) emphasize telling users what went wrong and where [1][2]. Highlighting the exact offending character on `UNKNOWN_TOKEN` lets the user fix a typo with a single keystroke.
-- **Accessibility:** WCAG 2.1 Success Criterion 3.3.1 (Error Identification) and 4.1.3 (Status Messages) recommend identifying input errors programmatically (`role="alert"`, `aria-label`) rather than relying solely on a visual icon [3].
-- **Language-neutral primary UI:** Keeps Abicus's symbol-only calculator face intact without adding an i18n framework, while providing bilingual Finnish/Swedish `aria-label` and `title` text matching Abicus's existing `ErrorBoundary`.
+- **Error diagnosis and recovery:** Nielsen's Usability Heuristic #9 (Help Users Recognize, Diagnose, and Recover from Errors) and ISO 9241-110:2020 (Self-descriptiveness, Use error robustness) emphasize clearly stating what went wrong and where [1][2]. Highlighting the exact offending character on `UNKNOWN_TOKEN` lets the user fix a typo with a single keystroke.
+- **Accessibility:** WCAG 2.1 Success Criterion 3.3.1 (Error Identification) and 4.1.3 (Status Messages) recommend identifying input errors programmatically (`role="alert"`) and in text rather than relying solely on a visual icon [3].
+- **Consistent with existing Abicus conventions:** Bilingual Finnish/Swedish text matches Abicus's existing `ErrorBoundary` without introducing an i18n library, and shifting `<input>` up into the same slot used by `<Result />` gives the error bar full width so long inputs never collide with the message.
 
 ## Alternatives Considered
 
@@ -30,21 +30,21 @@ Upstream `tokeniser.ts` already computes the exact index `idx` of unrecognised c
 - **Pros:** No code change.
 - **Cons:** Leaves the `err(tokens)` bug in `calculate()`, gives screen-reader users no programmatic alert when an expression fails, and forces users to scan long expressions manually to find typos or missing brackets.
 
-### Option B: Display full prose error sentences inside the calculator screen
+### Option B: Show only a short symbolic hint (`?`, `)?`, `∞`) beside the icon
 
 - **Status:** Rejected.
-- **Pros:** Maximally explicit text.
-- **Cons:** Abicus has no locale selector or i18n framework (it is used in both Finnish and Swedish examinations), and multi-word messages crowd the narrow `w-96` display.
+- **Pros:** Minimal horizontal footprint without shifting `<input>`.
+- **Cons:** Ambiguous symbols like `?` or `(…)` are harder to interpret under exam pressure than plain text, and the bottom bar already has ample width once `<input>` shifts up just as it does for `<Result />`.
 
-### Option C: Fix `calculate()` return type, select `UNKNOWN_TOKEN` at `idx`, and add symbolic badge plus bilingual accessible alert
+### Option C: Fix `calculate()`, highlight `UNKNOWN_TOKEN` at `idx`, and show verbose bilingual text in a dedicated bottom error bar
 
 - **Status:** Implemented.
-- **Pros:** Fixes the upstream `calculate()` error-return bug cleanly (`src/calculator/index.ts`, +14/-10 lines). Keeps the screen compact using universal math symbols (`?`, `)?`, `(?`, `∞`, `NaN`, `(…)`) while giving assistive technology and hover users Finnish/Swedish descriptions via `role="alert"`, `aria-label`, and `title`. Selecting the exact invalid character on `UNKNOWN_TOKEN` enables immediate one-keystroke correction.
-- **Cons:** Symbolic badges (`)?`, `(?`, `(…)`) are brief by design and rely on hover `title` or screen-reader `aria-label` for verbose descriptions.
+- **Pros:** Fixes the upstream `calculate()` error-return bug cleanly (`src/calculator/index.ts`, +14/-10 lines). Slides `<input>` up by `-1.5rem` (matching `<Result />`) and renders the `!` icon plus concise Finnish/Swedish text in a `bg-grey-050` `role="alert"` bar, verified via Playwright not to truncate even on the longest message (`Sulkeva sulku puuttuu / Avslutande parentes saknas`). Selecting `[idx, idx + 1]` on `UNKNOWN_TOKEN` enables immediate one-keystroke correction.
+- **Cons:** Adds bilingual Finnish/Swedish strings to `src/components/screen/error-icon.tsx` (matching `ErrorBoundary`, though not dynamically localized to other languages).
 
 ## Trade-offs and Downsides
 
-- **Selection movement on `UNKNOWN_TOKEN`:** Moving selection to `[idx, idx + 1]` changes the cursor position when evaluation fails on an unrecognised character. This is intentional so the user can immediately replace or delete the invalid character.
+- **Selection movement on `UNKNOWN_TOKEN`:** Moving selection to `[idx, idx + 1]` changes the caret position when evaluation fails on an unrecognised character. This is intentional so the user can immediately replace or delete the invalid character.
 - **Performance:** No significant impact; error mapping is O(1).
 
 ## Effects on Capabilities

@@ -1,4 +1,4 @@
-# Tyypitetyt virhevihjeet ja virheellisen merkin korostus
+# Tyypitetyt virheviestit ja virheellisen merkin korostus
 
 *[In English](error-feedback.md) | Suomeksi*
 
@@ -8,19 +8,19 @@
 
 ## Yhteenveto
 
-Korjaa `calculate()`-funktion tiedostossa `src/calculator/index.ts` (joka nykyisellään hukkaa laskentavirheen palauttamalla `err(tokens)` tyypitetyn virheen sijaan), korostaa täsmällisen virheellisen merkin `<input>`-kentässä `UNKNOWN_TOKEN`-virheessä, näyttää tiiviin kielineutraalin symbolivihjeen virhekuvakkeen vieressä (`?`, `)?`, `(?`, `∞`, `NaN`, `(…)`) ja tarjoaa kaksikieliset suomi/ruotsi-virhekuvaukset `role="alert"`-, `aria-label`- ja `title`-attribuuteilla.
+Korjaa `calculate()`-funktion tiedostossa `src/calculator/index.ts` (joka nykyisellään hukkaa laskentavirheen palauttamalla `err(tokens)` tyypitetyn virheen sijaan), korostaa täsmällisen virheellisen merkin `<input>`-kentässä `UNKNOWN_TOKEN`-virheessä, nostaa `<input>`-kenttää samoin kuin `<Result />`-komponentti ja esittää täysleveän `role="alert"`-alapalkin, jossa näkyy virhekuvake sekä selkeä kaksikielinen suomi/ruotsi-virheviesti (`ErrorBoundary`-komponentin tapaan).
 
 | Ennen (`digabi/abicus` `master`) | Jälkeen (`ref/error-feedback`) |
 | :---: | :---: |
-| ![Syöte 1 + 2ö3 näyttää vain yleisen !-kuvakkeen ilman merkin korostusta](assets/error-feedback-before.png) | ![Syöte 1 + 2ö3 korostaa merkin ö ja näyttää ! ? -ilmoituksen](assets/error-feedback-after.png) |
+| ![Syöte 1 + 2ö3 näyttää vain yleisen !-kuvakkeen ilman merkin korostusta](assets/error-feedback-before.png) | ![Syöte 1 + 2ö3 korostaa merkin ö ja näyttää alapalkissa Tuntematon merkki / Okänt tecken](assets/error-feedback-after.png) |
 
 ## Perustelut
 
 Alkuperäinen `tokeniser.ts` laskee jo tunnistamattoman merkin tarkan indeksin `idx` (`LexicalError`), ja `evaluator.ts` palauttaa yhdeksän erillistä `EvalErrorId`-virhetyyppiä (`NO_RHS_BRACKET`, `INFINITY`, `NOT_A_NUMBER` jne.). Tiedoston `src/calculator/index.ts` funktio `calculate()` palauttaa kuitenkin molemmissa tapauksissa `err(tokens)`, hukaten virhetiedon ja jättäen käyttöliittymään vain yleisen `!`-kuvakkeen ilman `role="alert"`- tai `alt`-attribuuttia.
 
 - **Virheen tunnistaminen ja korjaaminen:** Nielsenin käytettävyysheuristiikka #9 (auta käyttäjää tunnistamaan ja korjaamaan virheet) sekä ISO 9241-110:2020 (itsekuvaavuus, virheensieto) korostavat selkeää tietoa siitä, mikä meni pieleen ja missä [1][2]. Virheellisen merkin välitön valinta `UNKNOWN_TOKEN`-tilanteessa mahdollistaa korjauksen yhdellä näppäinpainalluksella.
-- **Saavutettavuus:** WCAG 2.1 -kriteerit 3.3.1 (virheiden tunnistaminen) ja 4.1.3 (tilaviestit) suosittelevat virheiden ilmoittamista ohjelmallisesti (`role="alert"`, `aria-label`) pelkän kuvakkeen sijaan [3].
-- **Kielineutraali pääkäyttöliittymä:** Säilyttää Abicuksen symbolipohjaisen ulkoasun ilman käännöskirjastoa tarjoten samalla suomi/ruotsi-kuvaukset `aria-label`- ja `title`-attribuuteissa nykyisen `ErrorBoundary`-komponentin tapaan.
+- **Saavutettavuus:** WCAG 2.1 -kriteerit 3.3.1 (virheiden tunnistaminen) ja 4.1.3 (tilaviestit) suosittelevat virheiden ilmoittamista ohjelmallisesti (`role="alert"`) ja tekstimuodossa pelkän kuvakkeen sijaan [3].
+- **Yhdenmukaisuus Abicuksen käytäntöjen kanssa:** Kaksikielinen suomi/ruotsi-teksti vastaa nykyistä `ErrorBoundary`-komponenttia ilman erillistä käännöskirjastoa, ja `<input>`-kentän nosto samaan asentoon kuin `<Result />`-näkymässä antaa virhepalkille täyden leveyden ilman törmäystä pitkään syötteeseen.
 
 ## Harkitut vaihtoehdot
 
@@ -30,17 +30,17 @@ Alkuperäinen `tokeniser.ts` laskee jo tunnistamattoman merkin tarkan indeksin `
 - **Hyödyt:** Ei koodimuutoksia.
 - **Haitat:** Jättää `err(tokens)`-virheen `calculate()`-funktioon, ei anna ruudunlukijoille ohjelmallista virheilmoitusta ja pakottaa etsimään näppäilyvirheet käsin.
 
-### Vaihtoehto B: Kokonaisten virhelauseiden näyttäminen laskimen näytöllä
+### Vaihtoehto B: Pelkkä lyhyt symbolivihje (`?`, `)?`, `∞`) kuvakkeen vieressä
 
 - **Tila:** Hylätty.
-- **Hyödyt:** Maksimaalisen selkeä teksti.
-- **Haitat:** Abicuksessa ei ole kielivalintaa tai i18n-kirjastoa (käytössä sekä suomen- että ruotsinkielisissä kokeissa), ja monisanaiset tekstit ahtautuvat kapeaan `w-96`-näyttöön.
+- **Hyödyt:** Pieni vaakaleveys ilman `<input>`-kentän nostoa.
+- **Haitat:** Epämääräiset symbolit kuten `?` tai `(…)` ovat koetilanteessa vaikeampia tulkita kuin selkokielinen viesti, ja alapalkissa on hyvin tilaa, kun `<input>` nousee ylös `<Result />`-näkymän tapaan.
 
-### Vaihtoehto C: `calculate()`-paluuarvon korjaus, `UNKNOWN_TOKEN`-merkin valinta ja symbolivihje kaksikielisellä saavutettavuustekstillä
+### Vaihtoehto C: `calculate()`-korjaus, `UNKNOWN_TOKEN`-merkin valinta ja sanallinen kaksikielinen alapalkki
 
 - **Tila:** Toteutettu.
-- **Hyödyt:** Korjaa `calculate()`-funktion virheenpalautuksen (`src/calculator/index.ts`, +14/-10 riviä). Pitää näytön tiiviinä universaaleilla symboleilla (`?`, `)?`, `(?`, `∞`, `NaN`, `(…)`) ja tarjoaa ruudunlukijoille sekä osoittimen leijutukselle suomi/ruotsi-kuvaukset `role="alert"`-, `aria-label`- ja `title`-attribuuteilla. Virheellisen merkin automaattinen valinta nopeuttaa korjaamista.
-- **Haitat:** Symbolivihjeet (`)?`, `(?`, `(…)`) ovat tarkoituksella lyhyitä ja nojaavat sanalliseen kuvaukseen `title`- ja `aria-label`-attribuuteissa.
+- **Hyödyt:** Korjaa `calculate()`-funktion virheenpalautuksen (`src/calculator/index.ts`, +14/-10 riviä). Nostaa `<input>`-kenttää `-1.5rem` (kuten `<Result />`) ja näyttää `!`-kuvakkeen sekä suomi/ruotsi-virheviestin `bg-grey-050`-taustaisessa `role="alert"`-palkissa, jonka mahtuminen ilman katkeamista on varmistettu Playwright-testillä pisimmällä viestillä (`Sulkeva sulku puuttuu / Avslutande parentes saknas`). Virheellisen merkin automaattinen valinta nopeuttaa korjaamista.
+- **Haitat:** Lisää kaksikieliset suomi/ruotsi-merkkijonot tiedostoon `src/components/screen/error-icon.tsx` (`ErrorBoundary`-komponentin tapaan, ilman dynaamista lokalisointia muille kielille).
 
 ## Haitat ja kompromissit
 
