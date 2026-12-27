@@ -8,19 +8,19 @@
 
 ## Summary
 
-Prevents `openBrackets()` from auto-inserting a matching `)` when there is no active text selection and the buffer already contains an unmatched `)` at or after the cursor position.
+Prevents `openBrackets()` from auto-inserting a matching `)` when there is no active text selection and the buffer already contains an unmatched `)` at or after the caret position.
 
 | Before (`digabi/abicus` `master`) | After (`feat/balanced-parentheses`) |
 | :---: | :---: |
 | ![Inserting ( before 1 + 2) * 3 produces ()1 + 2) * 3](assets/balanced-parentheses-before.png) | ![Inserting ( before 1 + 2) * 3 produces (1 + 2) * 3](assets/balanced-parentheses-after.png) |
 
-*Cursor placed at the start of `1 + 2) × 3`, followed by pressing `(` (keyboard or on-screen keypad).*
+*Caret placed at the start of `1 + 2) × 3`, followed by pressing `(` (keyboard or on-screen keypad).*
 
 ## Justification
 
-When editing an existing calculation, users frequently move the cursor back to insert a missing opening parenthesis (for example, turning `1 + 2) × 3` into `(1 + 2) × 3`, or replacing a deleted `(`).
+When editing an existing calculation, users frequently move the caret back to insert a missing opening parenthesis (for example, turning `1 + 2) × 3` into `(1 + 2) × 3`, or replacing a deleted `(`).
 
-In `digabi/abicus`, `closeBrackets()` is already context-aware: typing `)` immediately before an existing `)` moves the cursor past it rather than inserting a duplicate. By contrast, `openBrackets()` always inserts `()`, even when an unmatched `)` already follows the cursor, forcing manual deletion of the extra `)`.
+In `digabi/abicus`, `closeBrackets()` is already context-aware: typing `)` immediately before an existing `)` moves the caret past it rather than inserting a duplicate. By contrast, `openBrackets()` always inserts `()`, even when an unmatched `)` already follows the caret, forcing manual deletion of the extra `)`.
 
 - **Interaction principles:** ISO 9241-110:2020 (Ergonomics of human-system interaction, Part 110: Interaction principles) defines Conformity with user expectations, Controllability, and Use error robustness as core interaction qualities [1]. Auto-inserting a stray `)` while the user is repairing an unbalanced expression works against both controllability and error robustness.
 - **Usability heuristics:** Nielsen's 10 Usability Heuristics emphasize User Control and Freedom (#3) and Error Prevention (#5) [2]. Assistive input automation should prevent syntax errors rather than introduce cleanup steps during error recovery.
@@ -44,9 +44,9 @@ In `digabi/abicus`, `closeBrackets()` is already context-aware: typing `)` immed
 
 - **Status:** Rejected.
 - **Pros:** Very short implementation.
-- **Cons:** Fails when an unmatched `)` appears before the cursor (typing `(` at the end of `1 + 2) + |` would not auto-close, even though the earlier `)` cannot close the new `(`), and misses reversed pairs with equal counts such as `|1 + 2) + (3`.
+- **Cons:** Fails when an unmatched `)` appears before the caret (typing `(` at the end of `1 + 2) + |` would not auto-close, even though the earlier `)` cannot close the new `(`), and misses reversed pairs with equal counts such as `|1 + 2) + (3`.
 
-### Option D: Positional depth scan for an unmatched `)` at or after cursor
+### Option D: Positional depth scan for an unmatched `)` at or after caret
 
 - **Status:** Implemented.
 - **Pros:** `hasUnmatchedClosingBracket(text, cursorPos)` (22 lines of dependency-free TypeScript in `src/state/internal-buffer.ts`, plus 4 lines of JSDoc) tracks open depth from `0` to `cursorPos` and checks whether any `)` occurs at depth `0` from `cursorPos` to end. Handles all cases cleanly: `|1 + 2)` -> `(1 + 2)`, `(1 + |2)` -> `(1 + (|)2)`, `1 + 2) + |` -> `1 + 2) + (|)`, `|1 + 2))` balances twice then resumes auto-closing, and active selections continue to wrap.
