@@ -166,7 +166,7 @@ export default function useBuffer() {
 				if (isSelection()) {
 					rawInput("√(", " ; )", "wrap", -1);
 				} else {
-					rawInput("√(", "x ; n)", "replace", -1);
+					rawInput("√(", " ; )", "replace", -4);
 				}
 			},
 
