@@ -6,7 +6,7 @@ import { match } from "ts-pattern";
 import { EXPR_DEBUG } from "#/error-boundary/constants";
 
 export default function Input() {
-	const { buffer, crunch, angleUnit, degsOn, radsOn } = useCalculator();
+	const { buffer, clearAll, crunch, angleUnit, degsOn, radsOn } = useCalculator();
 
 	const shouldShowOutput = !buffer.isDirty && !buffer.isErr;
 
@@ -39,7 +39,11 @@ export default function Input() {
 				buffer.input.oper("×");
 			})
 			.with("Escape", () => {
-				buffer.empty();
+				if (buffer.value === "") {
+					clearAll();
+				} else {
+					buffer.empty();
+				}
 			})
 			.with("Tab", () => {
 				angleUnit === "deg" ? radsOn() : degsOn();
