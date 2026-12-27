@@ -293,6 +293,13 @@ describe("Using degrees in arcus functions", () => {
 	});
 });
 
+run("Implicit multiplication", [
+	[[litr(10), t.lbrk, litr(10), t.add, litr(10), t.rbrk], d(200)],
+	[[t.lbrk, litr(10), t.add, litr(10), t.rbrk, litr(10)], d(200)],
+	[[t.lbrk, litr(1), t.add, litr(2), t.rbrk, t.lbrk, litr(3), t.add, litr(4), t.rbrk], d(21)],
+	[[litr(2), t.sqrt, t.lbrk, litr(9), t.rbrk], d(6)],
+]);
+
 describe("Syntax Errors", () => {
 	fail("Arithmetic", [
 		[litr(10), t.add, t.add, litr(10)],
@@ -312,8 +319,6 @@ describe("Syntax Errors", () => {
 		[litr(10), t.pow],
 
 		[litr(10), litr(10)],
-		[litr(10), t.lbrk, litr(10), t.add, litr(10), t.rbrk],
-		[t.lbrk, litr(10), t.add, litr(10), t.rbrk, litr(10)],
 	]);
 
 	fail("Functions", [

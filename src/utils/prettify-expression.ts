@@ -1,5 +1,6 @@
 import { match, P } from "ts-pattern";
 import { tokenise, Token } from "#/calculator";
+import { insertImplicitMultiplication } from "#/calculator/internal/implicit-multiplication";
 
 /**
  * Takes in an unformatted expression (e.g. `1+2*(cos(2)/sqrt(pi))`) and gives out a "prettified"
@@ -13,7 +14,7 @@ export default function prettify(expression: string | Token[]) {
 		const result = tokenise(expression);
 		if (result.isErr()) return expression;
 
-		tokens = result.value;
+		tokens = insertImplicitMultiplication(result.value);
 	} else {
 		tokens = expression;
 	}

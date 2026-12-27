@@ -3,6 +3,7 @@ import { err, ok, Ok, Result } from "neverthrow";
 import { isMatching, match, P, Pattern } from "ts-pattern";
 
 import { AngleUnit } from "..";
+import { insertImplicitMultiplication } from "./implicit-multiplication";
 import { Token } from "./tokeniser";
 Decimal.set({ precision: 500 });
 const PI = Decimal.acos(-1);
@@ -32,7 +33,8 @@ export type EvalErrorId =
  * - A string representing a syntax error in the input
  *
  */
-export default function evaluate(tokens: Token[], ans: Decimal, ind: Decimal, angleUnit: AngleUnit): EvalResult {
+export default function evaluate(rawTokens: Token[], ans: Decimal, ind: Decimal, angleUnit: AngleUnit): EvalResult {
+	const tokens = insertImplicitMultiplication(rawTokens);
 	// This function is an otherwise stock-standard Pratt parser but instead
 	// of building a full AST as the `left` value, we instead eagerly evaluate
 	// the sub-expressions in the `led` parselets.
