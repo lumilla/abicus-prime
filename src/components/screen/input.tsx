@@ -9,6 +9,7 @@ export default function Input() {
 	const { buffer, crunch, angleUnit, degsOn, radsOn } = useCalculator();
 
 	const shouldShowOutput = !buffer.isDirty && !buffer.isErr;
+	const shouldShowBottomBar = shouldShowOutput || buffer.isErr;
 
 	function onChange(e: ChangeEvent<HTMLInputElement>) {
 		(window as any)[EXPR_DEBUG] = e.target.value;
@@ -89,7 +90,7 @@ export default function Input() {
 			// Safari bug workaround:
 			// As of writing this, translating an input in safari without using `translate3d`
 			// can cause the content of the input to visually lag behind the container
-			style={{ transform: shouldShowOutput ? "translate3d(0, -1.5rem, 0)" : "translate3d(0, 0, 0)" }}
+			style={{ transform: shouldShowBottomBar ? "translate3d(0, -1.5rem, 0)" : "translate3d(0, 0, 0)" }}
 		/>
 	);
 }
